@@ -1,0 +1,26 @@
+{
+  "name": "Генные ключи — Личный атлас",
+  "short_name": "Генные ключи",
+  "description": "Точный расчёт карты по дате рождения, 11 сфер Золотого пути, 64 ключа, 21 кодоновое кольцо, дневник созерцания и студия подарков.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f6f1e7",
+  "theme_color": "#f6f1e7",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
