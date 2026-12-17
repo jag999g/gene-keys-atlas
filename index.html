@@ -741,7 +741,7 @@ body.quiet-mode footer.colophon { display: none !important; }
       <div class="brand-mark">◎</div>
       <div>
         <div class="brand-title">Генные ключи</div>
-        <div class="brand-sub">личный атлас · Золотой путь · студия подарков</div>
+        <div class="brand-sub">Личный атлас · Золотой путь · Студия подарков</div>
       </div>
     </div>
     <div class="top-controls">
@@ -1097,7 +1097,10 @@ body.quiet-mode footer.colophon { display: none !important; }
       </div>
     </div>
 
-    <label class="fl" for="gIntro">Тёплое вступительное письмо («День 0»)</label>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:14px 0 6px">
+      <label class="fl" for="gIntro" style="margin:0">Вступительное письмо («День 0»)</label>
+      <button type="button" class="link-chip" id="gResetIntro" style="display:none">↺ Вернуть текст под маршрут</button>
+    </div>
     <textarea id="gIntro" rows="6" style="line-height:1.55"></textarea>
 
     <div>
@@ -11151,6 +11154,7 @@ const state = {
   refRingId: null,
   ringsOnlyMine: false,
   coverDataUrl: '',
+  introEdited: false,
   profiles: []
 };
 
@@ -12264,16 +12268,55 @@ function updateProfilesUI() {
 }
 
 /* ================== СТУДИЯ ПОДАРКОВ (1 КЛИК) ================== */
-function defaultIntroText(name) {
-  return 'В системе Генных ключей собраны 64 архетипа — 64 живых узора человеческой природы. Здесь отобраны именно те ключи, которые звучат в твоей карте, и разложены в спокойную последовательность — по одному письму за шаг.\n\n' +
-    'Генные ключи интересны не как инструкция, а как хорошее зеркало: иногда они дают точное имя тому, что давно чувствовалось интуитивно, а иногда подсвечивают непривычный ракурс. Тень здесь — не диагноз, а честный компас, показывающий, где спрятан твой Дар.\n\n' +
-    'Не торопись пролистать всё сразу: открывай по одному ключу, давай ему день-два и бери с собой вопрос для созерцания. Все твои наблюдения остаются только у тебя на устройстве.';
+function pluralRu(n, f1, f2, f5) {
+  const a = Math.abs(n) % 100, b = a % 10;
+  if (a > 10 && a < 20) return f5;
+  if (b > 1 && b < 5) return f2;
+  if (b === 1) return f1;
+  return f5;
 }
 
 function getGiftRouteItems(mode) {
   if (mode === 'act4') return state.route.filter(r => r.chapter === 'Активация');
   if (mode === 'golden') return state.route.filter(r => r.chapter !== 'Глубинный фон');
   return state.route;
+}
+
+function defaultIntroText(mode) {
+  const m = mode || 'full';
+  const count = getGiftRouteItems(m).length;
+  const kWord = pluralRu(count, 'уникальный ключ', 'уникальных ключа', 'уникальных ключей');
+  const kSimple = pluralRu(count, 'ключ', 'ключа', 'ключей');
+  const pWord = pluralRu(count, 'письмо', 'письма', 'писем');
+
+  if (m === 'act4') {
+    return 'В системе Генных ключей собраны 64 архетипа — 64 живых узора человеческой природы. Здесь собрана твоя Активационная последовательность — ' + count + ' ' + pluralRu(count, 'главный ключ', 'главных ключа', 'главных ключей') + ' карты, которые задают основной каркас твоей природы.\n\n' +
+      'Маршрут проходит через четыре опоры: Дело жизни (как твоя природа ярче всего проявляется в мире), Эволюцию (главный жизненный урок), Сияние (то, что питает твоё здоровье и устойчивость) и Цель (глубокий смысл, собирающий путь в целое). Тень здесь — не диагноз, а честный компас, показывающий, где спрятан твой Дар.\n\n' +
+      'Эти письма — самый спокойный и точный вход в систему. Не торопись пролистать их за один вечер: дай каждому ключу день-два и возьми с собой вопрос для созерцания. Все твои наблюдения остаются только у тебя на устройстве.';
+  }
+
+  if (m === 'golden') {
+    return 'В системе Генных ключей собраны 64 архетипа — 64 живых узора человеческой природы. Здесь собран твой Золотой путь — ' + count + ' ' + kSimple + ', объединяющих 11 главных сфер Хологенетического профиля в единый маршрут по одному письму за шаг.\n\n' +
+      'Письма разложены по трём последовательностям: Активация (четыре главных опоры — Дело жизни, Эволюция, Сияние и Цель), Венера (отношения, эмоциональная честность и открытое сердце) и Жемчужина (призвание, своя среда и процветание через живой вклад). Тень в каждом ключе — не диагноз, а честный компас, показывающий, где спрятан твой Дар.\n\n' +
+      'Не торопись пролистать всё сразу: открывай по одному письму, давай ключу день-два и бери с собой вопрос для созерцания. Все твои наблюдения остаются только у тебя на устройстве.';
+  }
+
+  return 'В системе Генных ключей собраны 64 архетипа — 64 живых узора человеческой природы. Здесь собрана вся твоя карта целиком — ' + count + ' ' + kWord + ' (' + count + ' ' + pWord + '), разложенных в спокойную последовательность по одному письму за шаг.\n\n' +
+    'Сначала открывается Золотой путь — три главные последовательности карты (Активация, Венера и Жемчужина), а за ними — глубинный планетарный фон, дополняющий картину тонкими оттенками характера и общими Кодоновыми кольцами. Генные ключи интересны не как инструкция, а как хорошее зеркало: Тень здесь — не диагноз, а честный компас, показывающий, где спрятан твой Дар.\n\n' +
+    'Не торопись пролистать всё сразу: открывай по одному ключу, давай ему день-два и бери с собой вопрос для созерцания. Все твои наблюдения остаются только у тебя на устройстве.';
+}
+
+function syncGiftIntroForRoute(force) {
+  const mode = document.getElementById('gRoute').value || 'full';
+  const ta = document.getElementById('gIntro');
+  const rst = document.getElementById('gResetIntro');
+  if (force || !state.introEdited) {
+    ta.value = defaultIntroText(mode);
+    state.introEdited = false;
+    if (rst) rst.style.display = 'none';
+  } else if (rst) {
+    rst.style.display = '';
+  }
 }
 
 function updateGiftSummary() {
@@ -12284,21 +12327,25 @@ function updateGiftSummary() {
   const safeName = name.replace(/[^\p{L}\p{N}_-]+/gu, '_');
   const fname = asIndex ? 'index.html' : ('Письма_твоей_карты_' + safeName + '.html');
   const pwd = document.getElementById('gPassword').value.trim();
+  const pWord = pluralRu(items.length, 'письмо', 'письма', 'писем');
   document.getElementById('gSummary').innerHTML =
-    '<b>В подарке:</b> ' + items.length + ' писем · 3 темы (Пергамент, Шалфей, Ночь) · схема Золотого пути · Карта маршрута · Режим тишины · бэкап заметок и печать в PDF' +
+    '<b>В подарке:</b> ' + items.length + ' ' + pWord + ' · 3 темы (Пергамент, Шалфей, Ночь) · схема карты · Карта маршрута · Режим тишины · бэкап заметок и печать в PDF' +
     (pwd ? ' · защита кодовым словом <b>' + esc(pwd) + '</b>' : ' · свободный вход без пароля') +
     (state.coverDataUrl ? ' · встроенная обложка ✓' : ' · авторская SVG-эмблема карты') +
     '<br><b>Файл:</b> <code>' + esc(fname) + '</code>';
 }
 
-function openGiftStudio() {
+function openGiftStudio(presetMode) {
   if (!state.currentProfile) { showToast('Сначала рассчитай карту'); return; }
   const nm = state.currentProfile.name;
+  const mode = presetMode || 'full';
   document.getElementById('gRecipient').value = nm;
   document.getElementById('gGreeting').value = 'Здравствуй, ' + nm + '!';
   document.getElementById('gTitle').value = 'Письма твоей карты';
   document.getElementById('gTheme').value = state.theme;
-  document.getElementById('gIntro').value = defaultIntroText(nm);
+  document.getElementById('gRoute').value = mode;
+  state.introEdited = false;
+  syncGiftIntroForRoute(true);
   document.getElementById('gPassword').value = '';
   updateGiftSummary();
   document.getElementById('giftModal').classList.add('open');
@@ -12312,7 +12359,7 @@ function buildStandaloneGiftHtml() {
   const startTheme = document.getElementById('gTheme').value || 'parchment';
   const routeMode = document.getElementById('gRoute').value || 'full';
   const password = document.getElementById('gPassword').value.trim();
-  const introText = document.getElementById('gIntro').value.trim() || defaultIntroText(recipient);
+  const introText = document.getElementById('gIntro').value.trim() || defaultIntroText(routeMode);
   const signature = document.getElementById('gSignature').value.trim();
   const noIndex = document.getElementById('gNoIndex').checked;
 
@@ -12534,14 +12581,26 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // Gift Studio triggers & bindings
-  document.getElementById('openGiftStudioBtn').onclick = openGiftStudio;
-  document.getElementById('gpGiftBtn').onclick = openGiftStudio;
+  document.getElementById('openGiftStudioBtn').onclick = () => openGiftStudio('full');
+  document.getElementById('gpGiftBtn').onclick = () => openGiftStudio('golden');
   document.getElementById('giftClose').onclick = () => closeModal('giftModal');
 
   ['gRecipient','gRoute','gPassword','gAsIndex'].forEach(id => {
     document.getElementById(id).addEventListener('input', updateGiftSummary);
     document.getElementById(id).addEventListener('change', updateGiftSummary);
   });
+  document.getElementById('gRoute').addEventListener('change', () => {
+    syncGiftIntroForRoute(false);
+  });
+  document.getElementById('gIntro').addEventListener('input', () => {
+    state.introEdited = true;
+    const rst = document.getElementById('gResetIntro');
+    if (rst) rst.style.display = '';
+  });
+  document.getElementById('gResetIntro').onclick = () => {
+    syncGiftIntroForRoute(true);
+    showToast('Подставлен текст под выбранный маршрут');
+  };
 
   // Optional Cover Image compression via Canvas
   document.getElementById('gCoverFile').addEventListener('change', ev => {

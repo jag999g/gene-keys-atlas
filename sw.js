@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gk-atlas-v1';
+const CACHE_NAME = 'gk-atlas-v2';
 const ASSETS = [
   './',
   './index.html',
